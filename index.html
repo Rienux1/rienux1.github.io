@@ -80,4 +80,10 @@ const shareURL='https://rienux1.github.io/';
 async function shareApp(){if(navigator.share){try{await navigator.share({title:'Spendly',url:shareURL});return}catch(e){if(e.name==='AbortError')return}}$('shareFeedback').textContent='';showDialog($('shareDialog'))}
 for(const b of document.querySelectorAll('[data-open-panel="shareDialog"]'))b.addEventListener('click',()=>{lastOpener=$('openMenu');closeDialog($('menuDialog'));shareApp()});
 $('copyShare').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(shareURL);$('shareFeedback').textContent=T[lang].linkcopied}catch{const sel=getSelection(),r=document.createRange();r.selectNodeContents($('shareDialog').querySelector('.intro'));sel.removeAllRanges();sel.addRange(r);$('shareFeedback').textContent=T[lang].copyfail}});
-</script></body></html>
+</script>
+<div style="text-align:center;padding:16px">
+<a href="https://truelaunch.app/apps/spendly-expense-tracker" target="_blank" rel="noopener noreferrer">
+<img src="https://truelaunch.app/api/badges/spendly-expense-tracker.svg" alt="Spendly - Expense Tracker on TrueLaunch" height="22">
+</a>
+</div>
+</body></html>
