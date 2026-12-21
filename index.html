@@ -63,19 +63,40 @@ body,button,select,input{font-family:"Google Sans Flex",Roboto,"Noto Sans Arabic
   (() => {
     const slot = document.getElementById('sp-banner');
     const show = id => slot.replaceChildren(document.getElementById(id).content.cloneNode(true));
-    let mondiad = Math.random() < 0.5;
+    const test = location.hash === '#check-mondiad';
+    const status = document.createElement('small');
+    if (test) {
+      slot.before(status);
+      status.textContent = 'عم نختبر Mondiad…';
+    }
+    let mondiad = test || Math.random() < 0.5;
     try {
       const key = 'spendly-last-banner';
-      const last = localStorage.getItem(key);
+      const last = test ? null : localStorage.getItem(key);
       if (last !== null) mondiad = last === 'aads';
-      localStorage.setItem(key, mondiad ? 'mondiad' : 'aads');
+      if (!test) localStorage.setItem(key, mondiad ? 'mondiad' : 'aads');
     } catch {}
     if (!mondiad) return show('sp-aads');
     show('sp-mondiad');
     const ad = document.createElement('script');
     ad.async = true;
     ad.src = 'https://ss.hokmnd.com/banner.js';
-    ad.onerror = () => show('sp-aads');
+    let done = false;
+    function fallback(reason) {
+      if (done) return;
+      done = true;
+      if (test) status.textContent = reason;
+      else show('sp-aads');
+    }
+    ad.onerror = () => fallback('تعذّر تحميل سكربت Mondiad');
+    ad.onload = () => {
+      if (test) status.textContent = 'تم تحميل سكربت Mondiad، بانتظار البانر…';
+      setTimeout(() => {
+        if (done) return;
+        if (!slot.getBoundingClientRect().height) fallback('تم تحميل Mondiad لكن مساحة البانر بقيت فارغة');
+        else if (test) status.textContent = 'Mondiad أخذ مساحة بالصفحة. تأكدي من ظهور الإعلان تحت هالسطر.';
+      }, 8000);
+    };
     document.head.appendChild(ad);
   })();
   </script>
