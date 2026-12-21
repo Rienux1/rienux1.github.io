@@ -37,12 +37,15 @@
 const lang=document.getElementById('language');let ar=navigator.language.toLowerCase().startsWith('ar');
 function renderLanguage(){document.documentElement.lang=ar?'ar':'en';document.documentElement.dir=ar?'rtl':'ltr';document.querySelectorAll('[data-en][data-ar]').forEach(e=>{e.textContent=ar?e.dataset.ar:e.dataset.en});lang.textContent=ar?'English':'العربية'}
 lang.addEventListener('click',()=>{ar=!ar;renderLanguage()});renderLanguage();
-document.getElementById('enable').addEventListener('click',function(){
-if(this.disabled)return;
-this.disabled=true;this.hidden=true;document.getElementById('disable').hidden=false;
+function enableAds(){
+const control=document.getElementById('enable');
+if(control.disabled)return;
+control.disabled=true;control.hidden=true;document.getElementById('disable').hidden=false;
 const ad=document.createElement('script');
 ad.textContent="(function(quqstj){\nvar d = document,\n    s = d.createElement('script'),\n    l = d.currentScript || d.scripts[d.scripts.length - 1];\ns.settings = quqstj || {};\ns.src = \"//agonizingenthusiasm.com/bkXfVKs.dzGwlu0wYMW-cX/peImp9YuSZ/U/l/krPlT/cP3kNJjRIJ1/O/Dxk/tpNlz/cR2ZMOjDU/5nMrwn\";\ns.async = true;\ns.referrerPolicy = 'no-referrer-when-downgrade';\nl.parentNode.insertBefore(s, l);\n})({})";
 document.getElementById('ad-slot').appendChild(ad);
-});
+}
+document.getElementById('enable').addEventListener('click',enableAds);
 document.getElementById('disable').addEventListener('click',()=>location.reload());
+try{if(sessionStorage.getItem('spendly-support-ad-consent')==='1'){sessionStorage.removeItem('spendly-support-ad-consent');enableAds();}}catch(e){}
 </script></body></html>
