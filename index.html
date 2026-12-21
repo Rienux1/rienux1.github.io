@@ -81,10 +81,11 @@ async function shareApp(){if(navigator.share){try{await navigator.share({title:'
 for(const b of document.querySelectorAll('[data-open-panel="shareDialog"]'))b.addEventListener('click',()=>{lastOpener=$('openMenu');closeDialog($('menuDialog'));shareApp()});
 $('copyShare').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(shareURL);$('shareFeedback').textContent=T[lang].linkcopied}catch{const sel=getSelection(),r=document.createRange();r.selectNodeContents($('shareDialog').querySelector('.intro'));sel.removeAllRanges();sel.addRange(r);$('shareFeedback').textContent=T[lang].copyfail}});
 </script>
-<div style="text-align:center;padding:16px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:16px;padding:16px">
 <a href="https://truelaunch.app/apps/spendly-expense-tracker" target="_blank" rel="noopener noreferrer">
 <img src="https://truelaunch.app/api/badges/spendly-expense-tracker.svg" alt="Spendly - Expense Tracker on TrueLaunch" height="22">
 </a>
+<a href="https://fazier.com/launches/rienux1.github.io" target="_blank" rel="noopener noreferrer"><img src="https://fazier.com/api/v1//public/badges/launch_badges.svg?badge_type=launched&amp;theme=light" width="120" alt="Fazier badge" /></a>
 </div>
 <!-- Cloudflare Web Analytics -->
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token":"5cd60fc022274921baa672570045e115"}'></script>
