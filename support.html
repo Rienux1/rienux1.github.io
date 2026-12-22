@@ -24,28 +24,10 @@
 <details><summary data-en="How do I report a problem?" data-ar="كيف أبلغ عن مشكلة؟">How do I report a problem?</summary><p data-en="Contact the developer with your app version, Android version and a description of the issue. Do not include passwords or private financial information." data-ar="تواصل مع المطور واذكر إصدار التطبيق وإصدار أندرويد ووصف المشكلة. لا ترسل كلمات المرور أو معلومات مالية خاصة.">Contact the developer with your app version, Android version and a description of the issue. Do not include passwords or private financial information.</p></details>
 <div class="actions"><a class="btn primary" href="mailto:rieneishanguyen@gmail.com?subject=Spendly%20support" data-en="Contact developer" data-ar="تواصل مع المطور">Contact developer</a><a class="btn" href="./" data-en="Back to website" data-ar="العودة للموقع">Back to website</a></div>
 </div>
-<div class="panel" id="advertising">
-<h2 data-en="Optional advertising" data-ar="إعلانات اختيارية">Optional advertising</h2>
-<p data-en="Third-party ads from HilltopAds may use cookies or device and connection data and may open additional windows. Advertising is not necessary to use or download Spendly. Only enable ads if you are 18 or older and consent to the advertising provider." data-ar="قد تستخدم إعلانات HilltopAds الخارجية ملفات تعريف الارتباط أو بيانات الجهاز والاتصال، وقد تفتح نوافذ إضافية. الإعلانات ليست شرطاً لاستخدام Spendly أو تنزيله. فعّل الإعلانات فقط إذا كنت تبلغ 18 عاماً أو أكثر وتوافق على مزود الإعلان.">Third-party ads from HilltopAds may use cookies or device and connection data and may open additional windows. Advertising is not necessary to use or download Spendly. Only enable ads if you are 18 or older and consent to the advertising provider.</p>
-<a class="caption" href="https://hilltopads.com/legal" target="_blank" rel="noopener noreferrer" data-en="Advertising provider terms and privacy" data-ar="شروط وخصوصية مزود الإعلان">Advertising provider terms and privacy</a>
-<div class="actions"><button id="enable" class="btn" type="button" data-en="Allow advertising" data-ar="السماح بالإعلانات">Allow advertising</button><button id="disable" class="btn" type="button" hidden data-en="Stop advertising" data-ar="إيقاف الإعلانات">Stop advertising</button></div>
-<div id="ad-slot" class="ad-slot" aria-label="Advertisement"></div>
-</div>
 </main>
 <footer class="wrap"><span>© 2026 RIENUX · Spendly</span><a href="./privacy.html" data-en="Privacy policy" data-ar="سياسة الخصوصية">Privacy policy</a><a href="./terms.html" data-en="Terms of service" data-ar="شروط الخدمة">Terms of service</a></footer>
 <script>
 const lang=document.getElementById('language');let ar=navigator.language.toLowerCase().startsWith('ar');
 function renderLanguage(){document.documentElement.lang=ar?'ar':'en';document.documentElement.dir=ar?'rtl':'ltr';document.querySelectorAll('[data-en][data-ar]').forEach(e=>{e.textContent=ar?e.dataset.ar:e.dataset.en});lang.textContent=ar?'English':'العربية'}
 lang.addEventListener('click',()=>{ar=!ar;renderLanguage()});renderLanguage();
-function enableAds(){
-const control=document.getElementById('enable');
-if(control.disabled)return;
-control.disabled=true;control.hidden=true;document.getElementById('disable').hidden=false;
-const ad=document.createElement('script');
-ad.textContent="(function(quqstj){\nvar d = document,\n    s = d.createElement('script'),\n    l = d.currentScript || d.scripts[d.scripts.length - 1];\ns.settings = quqstj || {};\ns.src = \"//agonizingenthusiasm.com/bkXfVKs.dzGwlu0wYMW-cX/peImp9YuSZ/U/l/krPlT/cP3kNJjRIJ1/O/Dxk/tpNlz/cR2ZMOjDU/5nMrwn\";\ns.async = true;\ns.referrerPolicy = 'no-referrer-when-downgrade';\nl.parentNode.insertBefore(s, l);\n})({})";
-document.getElementById('ad-slot').appendChild(ad);
-}
-document.getElementById('enable').addEventListener('click',enableAds);
-document.getElementById('disable').addEventListener('click',()=>location.reload());
-try{if(sessionStorage.getItem('spendly-support-ad-consent')==='1'){sessionStorage.removeItem('spendly-support-ad-consent');enableAds();}}catch(e){}
 </script></body></html>
