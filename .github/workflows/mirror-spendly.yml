@@ -1,0 +1,34 @@
+name: Mirror Spendly APK
+on:
+  push:
+    paths:
+      - '.github/workflows/mirror-spendly.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: mirror-spendly-apk
+  cancel-in-progress: false
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify published V560 APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p downloads
+          curl --fail --location --retry 3 --output downloads/Spendly-5.1.2-V560.apk https://github.com/Rienux1/rienux1.github.io/releases/download/V560/Spendly-5.1.2-V560.apk
+          echo '08a26bae3d1ef28327dd0712f737cab8460d3d888166d819252c8cbd1e77390d  downloads/Spendly-5.1.2-V560.apk' | sha256sum --check
+      - name: Save independent website copy
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add downloads/Spendly-5.1.2-V560.apk
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Mirror verified Spendly V560 APK for direct website downloads"
+          git pull --rebase origin main
+          git push origin HEAD:main
