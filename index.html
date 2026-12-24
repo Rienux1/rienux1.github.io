@@ -240,4 +240,35 @@ $('copyShare').addEventListener('click',async()=>{try{await navigator.clipboard.
 <!-- Cloudflare Web Analytics -->
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token":"5cd60fc022274921baa672570045e115"}'></script>
 <!-- End Cloudflare Web Analytics -->
+
+<script id="spendly-download-click-counter">
+// Count primary website-button clicks without delaying the APK navigation.
+(()=>{
+const endpoint='https://spendly-download-counter-rienux.frillyhymn64.chatgpt.site/api/clicks';
+const key='spendlyPendingDownloadClicksV1';let pending=[],busy=false;
+try{const saved=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(saved))pending=saved.filter(e=>e&&typeof e.id==='string'&&Number.isInteger(e.release)).slice(-100)}catch{}
+function save(){try{localStorage.setItem(key,JSON.stringify(pending))}catch{}}
+async function flush(){
+if(busy||!pending.length)return;busy=true;
+try{for(const event of pending.slice()){
+const c=new AbortController(),timer=setTimeout(()=>c.abort(),4000);
+try{const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(event),mode:'cors',credentials:'omit',keepalive:true,signal:c.signal});
+if(!res.ok)break;const ack=await res.json();if(ack.accepted!==true||ack.id!==event.id)break;
+pending=pending.filter(e=>e.id!==event.id);save();
+}catch{break}finally{clearTimeout(timer)}
+}}finally{busy=false}
+}
+function record(e){
+if(e.type==='auxclick'&&e.button!==1)return;
+const match=/\/Spendly-[0-9.]+-V([0-9]+)\.apk(?:[?#]|$)/i.exec(e.currentTarget.href);if(!match)return;
+const id=typeof crypto.randomUUID==='function'?crypto.randomUUID():'click_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2)+'_'+Math.random().toString(36).slice(2);
+const event={id,release:Number(match[1])};pending.push(event);pending=pending.slice(-100);save();
+try{navigator.sendBeacon?.(endpoint,new Blob([JSON.stringify(event)],{type:'text/plain;charset=UTF-8'}))}catch{}
+void flush();
+}
+document.querySelectorAll('[data-download]').forEach(a=>{a.addEventListener('click',record);a.addEventListener('auxclick',record)});
+window.addEventListener('online',flush);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')void flush()});void flush();
+})();
+
+</script>
 </body></html>
