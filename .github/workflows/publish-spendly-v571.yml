@@ -1,0 +1,77 @@
+name: Publish Spendly V571
+on:
+  push:
+    paths:
+      - '.github/workflows/publish-spendly-v571.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: mirror-spendly-apk
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and verify the owner-provided APK
+        run: |
+          python3 - <<'PY'
+          import hashlib, html, re, shutil, urllib.request, zipfile
+          from pathlib import Path
+          share = "https://www.mediafire.com/file/228b7ziansi69qf/Spendly-V571.apk/file"
+          req = urllib.request.Request(share, headers={"User-Agent": "Mozilla/5.0"})
+          with urllib.request.urlopen(req, timeout=60) as response:
+              page = response.read().decode("utf-8")
+          match = re.search(r'<a\b[^>]*\bid=["\']downloadButton["\'][^>]*>', page, re.I)
+          if not match:
+              raise RuntimeError("MediaFire download button unavailable")
+          href = re.search(r'\bhref=["\']([^"\']+)["\']', match[0], re.I)
+          if not href:
+              raise RuntimeError("MediaFire download link unavailable")
+          url = html.unescape(href[1])
+          from urllib.parse import urlparse
+          host = urlparse(url).hostname or ""
+          if not host.endswith(".mediafire.com") or not url.startswith("https://"):
+              raise RuntimeError("Unexpected download destination")
+          path = Path("/tmp/Spendly-5.1.2-V571.apk")
+          with urllib.request.urlopen(url, timeout=120) as source, path.open("wb") as target:
+              shutil.copyfileobj(source, target)
+          if path.stat().st_size != 96533893:
+              raise RuntimeError("APK size differs from owner-provided file")
+          digest = hashlib.sha256(path.read_bytes()).hexdigest()
+          if digest != "ce7223d9d7d5d5885548fc0bb4a717caaa437e245882bb9590b137ec4194b4a6":
+              raise RuntimeError("APK digest differs from owner-provided file")
+          with zipfile.ZipFile(path) as apk:
+              if apk.testzip() is not None:
+                  raise RuntimeError("Damaged APK")
+          print("Verified V571 APK matches the owner-provided file")
+          PY
+      - name: Publish V571 release and asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view V571 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "V571 already exists; refusing to overwrite it"
+            exit 1
+          fi
+          gh release create V571 /tmp/Spendly-5.1.2-V571.apk --repo "$GITHUB_REPOSITORY" --target main --title "Spendly V5.1.2 (V571)" --notes "Spendly V5.1.2, build 571. Android 7.0 and later." --latest
+      - name: Update verified website downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/mirror_spendly.py
+      - name: Publish updated website
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html downloads
+          git commit -m "Publish verified Spendly V571 downloads"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
