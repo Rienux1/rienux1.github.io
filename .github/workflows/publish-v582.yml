@@ -1,0 +1,51 @@
+name: Publish verified Spendly V582
+on:
+  push:
+    paths: ['.github/workflows/publish-v582.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: mirror-spendly-apk
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and verify exact signed APK
+        run: |
+          python3 - <<'PY'
+          import urllib.request, re, html, hashlib
+          url='https://www.mediafire.com/file/b36znxg0oj35oy3/Spendly-V582.apk/file'
+          req=urllib.request.Request(url,headers={'User-Agent':'Mozilla/5.0'})
+          with urllib.request.urlopen(req,timeout=60) as r: page=r.read().decode()
+          links=re.findall(r'href=["\x27](https://download[^"\x27]+)["\x27]',page)
+          if not links: raise SystemExit('MediaFire download link unavailable')
+          with urllib.request.urlopen(html.unescape(links[0]),timeout=180) as r: data=r.read()
+          assert len(data)==98783895, 'APK size mismatch'
+          assert hashlib.sha256(data).hexdigest()=='4bb12a8a462329abb275eb30052040f8cafa6a6691f6a35da5e2471ab77774a7', 'APK hash mismatch'
+          open('Spendly-5.1.2-V582.apk','wb').write(data)
+          PY
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create V582 Spendly-5.1.2-V582.apk --title "Spendly 5.1.2 · V582" --notes "Payment screen, app design and startup improvements." --latest
+      - name: Update verified website mirror
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/mirror_spendly.py
+      - name: Save and deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html downloads
+          git commit -m "Publish verified Spendly V582 downloads"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
