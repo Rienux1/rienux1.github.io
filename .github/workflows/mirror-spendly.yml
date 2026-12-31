@@ -21,6 +21,8 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - name: Test failure protection
         run: python3 -m unittest discover -s .github/scripts -v
       - name: Download and verify latest stable APK
@@ -33,11 +35,39 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html downloads
-          if git diff --cached --quiet; then exit 0; fi
-          git commit -m "Update verified Spendly APK mirror and download metadata"
-          git pull --rebase origin main
-          git push origin HEAD:main
+          # Keep the verified APK outside the checkout while refreshing main.
+          verified_dir="$(mktemp -d "${RUNNER_TEMP}/spendly-verified.XXXXXX")"
+          export SPENDLY_VERIFIED_DIR="$verified_dir"
+          cp downloads/latest.json "$verified_dir/latest.json"
+          python3 - <<'PY'
+          import json, os, shutil
+          from pathlib import Path
+          cache = Path(os.environ["SPENDLY_VERIFIED_DIR"])
+          metadata = json.loads((cache / "latest.json").read_text())
+          shutil.copyfile(Path("downloads") / metadata["filename"], cache / metadata["filename"])
+          PY
+          # Reapply only generated download fields to the newest website.
+          # A normal push rejects concurrent edits; retry without overwriting them.
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            python3 - <<'PY'
+          import json, os, sys
+          from pathlib import Path
+          sys.path.insert(0, ".github/scripts")
+          from mirror_spendly import publish
+          cache = Path(os.environ["SPENDLY_VERIFIED_DIR"])
+          metadata = json.loads((cache / "latest.json").read_text())
+          publish(Path.cwd(), cache / metadata["filename"], metadata)
+          PY
+            git add index.html downloads
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -m "Update verified Spendly APK mirror and download metadata"
+            if git push origin HEAD:main; then exit 0; fi
+            echo "main changed during publishing; retrying on its latest version ($attempt/3)"
+          done
+          echo "Could not save downloads after three attempts" >&2
+          exit 1
       - name: Publish updated website
         env:
           GH_TOKEN: ${{ github.token }}
